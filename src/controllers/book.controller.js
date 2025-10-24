@@ -4,9 +4,15 @@ class BookController {
   async getAllBooks(req, res) {
     try {
       const books = bookService.getAllBooks();
-      res.json(books);
+      res.json({
+        status: 'success',
+        data: books
+      });
     } catch (error) {
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
@@ -14,48 +20,83 @@ class BookController {
     try {
       const { id } = req.params;
       const book = bookService.getBookById(id);
-      res.json(book);
+      res.json({
+        status: 'success',
+        data: book
+      });
     } catch (error) {
       if (error.message === 'Book not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
   async createBook(req, res) {
     try {
-      const { title, author, genreId, quantity } = req.body;
+      const { name, author, genre, totalQuantity } = req.body;
 
-      if (!title || !author || !genreId || quantity === undefined) {
-        return res.status(400).json({ message: 'All fields are required' });
+      if (!name || !author || !genre || totalQuantity === undefined) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'All fields are required: name, author, genre, totalQuantity'
+        });
       }
 
-      const book = bookService.createBook(title, author, genreId, quantity);
-      res.status(201).json(book);
+      if (totalQuantity < 0) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Total quantity cannot be negative'
+        });
+      }
+
+      const book = bookService.createBook(name, author, genre, totalQuantity);
+      res.status(201).json({
+        status: 'success',
+        data: book
+      });
     } catch (error) {
-      if (error.message === 'Genre not found') {
-        return res.status(404).json({ message: error.message });
-      }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
   async updateBook(req, res) {
     try {
       const { id } = req.params;
-      const { title, author, genreId, quantity } = req.body;
+      const updates = req.body;
 
-      const book = bookService.updateBook(id, title, author, genreId, quantity);
-      res.json(book);
+      if (updates.totalQuantity !== undefined && updates.totalQuantity < 0) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Total quantity cannot be negative'
+        });
+      }
+
+      const book = bookService.updateBook(id, updates);
+      res.json({
+        status: 'success',
+        data: book
+      });
     } catch (error) {
       if (error.message === 'Book not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      if (error.message === 'Genre not found') {
-        return res.status(404).json({ message: error.message });
-      }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
@@ -66,9 +107,15 @@ class BookController {
       res.status(204).send();
     } catch (error) {
       if (error.message === 'Book not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 }

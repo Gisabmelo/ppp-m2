@@ -5,9 +5,15 @@ class ReadingProgressController {
     try {
       const readerId = req.user.id;
       const progress = readingProgressService.getReaderProgress(readerId);
-      res.json(progress);
+      res.json({
+        status: 'success',
+        data: progress
+      });
     } catch (error) {
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
@@ -16,62 +22,106 @@ class ReadingProgressController {
       const { id } = req.params;
       const readerId = req.user.id;
       const progress = readingProgressService.getProgressById(id, readerId);
-      res.json(progress);
+      res.json({
+        status: 'success',
+        data: progress
+      });
     } catch (error) {
       if (error.message === 'Reading progress not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
   async createProgress(req, res) {
     try {
-      const { bookId, isCompleted } = req.body;
+      const { bookId, isRead } = req.body;
       const readerId = req.user.id;
 
-      if (!bookId || isCompleted === undefined) {
-        return res.status(400).json({ message: 'All fields are required' });
+      if (!bookId || isRead === undefined) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Book ID and read status are required'
+        });
       }
 
-      const progress = readingProgressService.createProgress(
+      const progress = await readingProgressService.createProgress(
         readerId,
         bookId,
-        isCompleted
+        isRead
       );
-      res.status(201).json(progress);
+
+      res.status(201).json({
+        status: 'success',
+        data: progress
+      });
     } catch (error) {
       if (error.message === 'Book not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
       if (error.message === 'Reading progress already exists for this book') {
-        return res.status(400).json({ message: error.message });
+        return res.status(409).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
   async updateProgress(req, res) {
     try {
       const { id } = req.params;
-      const { isCompleted } = req.body;
+      const { isRead } = req.body;
       const readerId = req.user.id;
 
-      if (isCompleted === undefined) {
-        return res.status(400).json({ message: 'isCompleted field is required' });
+      if (isRead === undefined) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Read status is required'
+        });
       }
 
-      const progress = readingProgressService.updateProgress(
+      const progress = await readingProgressService.updateProgress(
         id,
         readerId,
-        isCompleted
+        isRead
       );
-      res.json(progress);
+
+      res.json({
+        status: 'success',
+        data: progress
+      });
     } catch (error) {
       if (error.message === 'Reading progress not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      if (error.message.includes('quantity')) {
+        return res.status(400).json({
+          status: 'error',
+          message: error.message
+        });
+      }
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
@@ -79,13 +129,19 @@ class ReadingProgressController {
     try {
       const { id } = req.params;
       const readerId = req.user.id;
-      readingProgressService.deleteProgress(id, readerId);
+      await readingProgressService.deleteProgress(id, readerId);
       res.status(204).send();
     } catch (error) {
       if (error.message === 'Reading progress not found') {
-        return res.status(404).json({ message: error.message });
+        return res.status(404).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 }

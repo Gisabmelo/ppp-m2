@@ -1,51 +1,42 @@
 class Reader {
-  constructor(id, name, email, password) {
+  constructor(id, name, password) {
     this.id = id;
     this.name = name;
-    this.email = email;
-    this.password = password;
+    this.password = password; // This will be hashed before storage
   }
 }
 
 class Book {
-  constructor(id, title, author, genreId, quantity) {
-    this.id = id;
-    this.title = title;
-    this.author = author;
-    this.genreId = genreId;
-    this.quantity = quantity;
-  }
-}
-
-class Genre {
-  constructor(id, name) {
+  constructor(id, name, author, genre, totalQuantity, readQuantity = 0) {
     this.id = id;
     this.name = name;
+    this.author = author;
+    this.genre = genre;
+    this.totalQuantity = totalQuantity;
+    this.readQuantity = readQuantity;
   }
 }
 
 class ReadingProgress {
-  constructor(id, readerId, bookId, isCompleted, completedDate = null) {
+  constructor(id, readerId, bookId, isRead, readDate = null) {
     this.id = id;
     this.readerId = readerId;
     this.bookId = bookId;
-    this.isCompleted = isCompleted;
-    this.completedDate = completedDate;
+    this.isRead = isRead;
+    this.readDate = readDate;
   }
 }
 
-// In-memory storage
+// In-memory database storage
 const storage = {
   readers: new Map(),
   books: new Map(),
-  genres: new Map(),
-  readingProgress: new Map(),
+  readingProgress: new Map()
 };
 
 module.exports = {
   Reader,
   Book,
-  Genre,
   ReadingProgress,
-  storage,
+  storage
 };

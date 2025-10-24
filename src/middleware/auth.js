@@ -5,7 +5,10 @@ const authenticateToken = (req, res, next) => {
   const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
-    return res.status(401).json({ message: 'Authentication token is required' });
+    return res.status(401).json({
+      status: 'error',
+      message: 'No authentication token provided'
+    });
   }
 
   try {
@@ -13,10 +16,13 @@ const authenticateToken = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(403).json({ message: 'Invalid or expired token' });
+    return res.status(403).json({
+      status: 'error',
+      message: 'Invalid or expired token'
+    });
   }
 };
 
 module.exports = {
-  authenticateToken,
+  authenticateToken
 };

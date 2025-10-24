@@ -1,11 +1,11 @@
 const { v4: uuidv4 } = require('uuid');
 const { ReadingProgress, storage } = require('../models');
+const bookService = require('./book.service');
 
 class ReadingProgressService {
   getReaderProgress(readerId) {
-    return Array.from(storage.readingProgress.values()).filter(
-      (progress) => progress.readerId === readerId
-    );
+    return Array.from(storage.readingProgress.values())
+      .filter(progress => progress.readerId === readerId);
   }
 
   getProgressById(id, readerId) {
@@ -16,52 +16,66 @@ class ReadingProgressService {
     return progress;
   }
 
-  createProgress(readerId, bookId, isCompleted) {
-    // Validate book exists
-    if (!storage.books.has(bookId)) {
-      throw new Error('Book not found');
-    }
+  async createProgress(readerId, bookId, isRead) {
+    // Verify book exists
+    bookService.getBookById(bookId);
 
     // Check if progress already exists
-    const existingProgress = Array.from(storage.readingProgress.values()).find(
-      (progress) => progress.readerId === readerId && progress.bookId === bookId
-    );
+    const existingProgress = Array.from(storage.readingProgress.values())
+      .find(p => p.readerId === readerId && p.bookId === bookId);
 
     if (existingProgress) {
       throw new Error('Reading progress already exists for this book');
     }
 
-    const completedDate = isCompleted ? new Date().toISOString() : null;
-    const newProgress = new ReadingProgress(
+    const readDate = isRead ? new Date().toISOString() : null;
+    const progress = new ReadingProgress(
       uuidv4(),
       readerId,
       bookId,
-      isCompleted,
-      completedDate
+      isRead,
+      readDate
     );
 
-    storage.readingProgress.set(newProgress.id, newProgress);
-    return newProgress;
+    // Update book read quantity if the book is marked as read
+    if (isRead) {
+      await bookService.updateReadQuantity(bookId, true);
+    }
+
+    storage.readingProgress.set(progress.id, progress);
+    return progress;
   }
 
-  updateProgress(id, readerId, isCompleted) {
+  async updateProgress(id, readerId, isRead) {
     const progress = this.getProgressById(id, readerId);
-    
-    const completedDate = isCompleted ? new Date().toISOString() : null;
+    const wasRead = progress.isRead;
+
+    // Only update book read quantity if read status changed
+    if (wasRead !== isRead) {
+      await bookService.updateReadQuantity(progress.bookId, isRead);
+    }
+
+    const readDate = isRead ? new Date().toISOString() : null;
     const updatedProgress = new ReadingProgress(
       id,
       readerId,
       progress.bookId,
-      isCompleted,
-      completedDate
+      isRead,
+      readDate
     );
 
     storage.readingProgress.set(id, updatedProgress);
     return updatedProgress;
   }
 
-  deleteProgress(id, readerId) {
+  async deleteProgress(id, readerId) {
     const progress = this.getProgressById(id, readerId);
+    
+    // If the progress was marked as read, decrement the book's read quantity
+    if (progress.isRead) {
+      await bookService.updateReadQuantity(progress.bookId, false);
+    }
+
     storage.readingProgress.delete(id);
   }
 }

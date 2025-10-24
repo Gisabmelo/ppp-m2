@@ -14,35 +14,22 @@ class BookService {
     return book;
   }
 
-  createBook(title, author, genreId, quantity) {
-    // Validate genre exists
-    if (!storage.genres.has(genreId)) {
-      throw new Error('Genre not found');
-    }
-
-    const newBook = new Book(uuidv4(), title, author, genreId, quantity);
+  createBook(name, author, genre, totalQuantity) {
+    const newBook = new Book(uuidv4(), name, author, genre, totalQuantity);
     storage.books.set(newBook.id, newBook);
     return newBook;
   }
 
-  updateBook(id, title, author, genreId, quantity) {
-    if (!storage.books.has(id)) {
-      throw new Error('Book not found');
-    }
-
-    if (genreId && !storage.genres.has(genreId)) {
-      throw new Error('Genre not found');
-    }
-
-    const book = storage.books.get(id);
+  updateBook(id, updates) {
+    const book = this.getBookById(id);
     const updatedBook = new Book(
       id,
-      title || book.title,
-      author || book.author,
-      genreId || book.genreId,
-      quantity !== undefined ? quantity : book.quantity
+      updates.name || book.name,
+      updates.author || book.author,
+      updates.genre || book.genre,
+      updates.totalQuantity !== undefined ? updates.totalQuantity : book.totalQuantity,
+      updates.readQuantity !== undefined ? updates.readQuantity : book.readQuantity
     );
-
     storage.books.set(id, updatedBook);
     return updatedBook;
   }
@@ -51,8 +38,21 @@ class BookService {
     if (!storage.books.has(id)) {
       throw new Error('Book not found');
     }
-
     storage.books.delete(id);
+  }
+
+  updateReadQuantity(id, increment = true) {
+    const book = this.getBookById(id);
+    const readQuantity = increment ? book.readQuantity + 1 : book.readQuantity - 1;
+    
+    if (readQuantity < 0) {
+      throw new Error('Read quantity cannot be negative');
+    }
+    if (readQuantity > book.totalQuantity) {
+      throw new Error('Read quantity cannot exceed total quantity');
+    }
+
+    return this.updateBook(id, { readQuantity });
   }
 }
 

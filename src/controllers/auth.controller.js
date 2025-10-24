@@ -3,41 +3,61 @@ const authService = require('../services/auth.service');
 class AuthController {
   async register(req, res) {
     try {
-      const { name, email, password } = req.body;
+      const { name, password } = req.body;
 
-      if (!name || !email || !password) {
-        return res.status(400).json({ message: 'All fields are required' });
+      if (!name || !password) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Name and password are required'
+        });
       }
 
-      const reader = await authService.registerReader(name, email, password);
-      
-      // Remove password from response
-      const { password: _, ...readerWithoutPassword } = reader;
-      
-      res.status(201).json(readerWithoutPassword);
+      const reader = await authService.registerReader(name, password);
+      res.status(201).json({
+        status: 'success',
+        data: reader
+      });
     } catch (error) {
-      if (error.message === 'Email already registered') {
-        return res.status(400).json({ message: error.message });
+      if (error.message === 'Reader already exists') {
+        return res.status(409).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 
   async login(req, res) {
     try {
-      const { email, password } = req.body;
+      const { name, password } = req.body;
 
-      if (!email || !password) {
-        return res.status(400).json({ message: 'Email and password are required' });
+      if (!name || !password) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Name and password are required'
+        });
       }
 
-      const token = await authService.loginReader(email, password);
-      res.json({ token });
+      const result = await authService.loginReader(name, password);
+      res.json({
+        status: 'success',
+        data: result
+      });
     } catch (error) {
       if (error.message === 'Invalid credentials') {
-        return res.status(401).json({ message: error.message });
+        return res.status(401).json({
+          status: 'error',
+          message: error.message
+        });
       }
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({
+        status: 'error',
+        message: 'Internal server error'
+      });
     }
   }
 }
