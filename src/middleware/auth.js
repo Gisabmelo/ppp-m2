@@ -7,7 +7,7 @@ const authenticateToken = (req, res, next) => {
   if (!token) {
     return res.status(401).json({
       status: 'error',
-      message: 'No authentication token provided'
+      message: 'Authentication token is required'
     });
   }
 

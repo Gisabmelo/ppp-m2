@@ -1,296 +1,588 @@
-openapi: 3.0.0
-info:
-  title: Personal Library Reading Progress API
-  version: 1.0.0
-  description: API for managing personal library reading progress with authentication
+openapi: 3.0.0openapi: 3.0.0
 
-servers:
-  - url: http://localhost:3000
-    description: Development server
+info:info:
 
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+  title: Personal Library API  title: Personal Library Reading Progress API
 
-  schemas:
-    Reader:
-      type: object
+  description: API for managing a personal library with reader authentication  version: 1.0.0
+
+  version: 1.0.0  description: API for managing personal library reading progress with authentication
+
+
+
+servers:servers:
+
+  - url: http://localhost:3000/api  - url: http://localhost:3000
+
+    description: Development server    description: Development server
+
+
+
+components:components:
+
+  securitySchemes:  securitySchemes:
+
+    bearerAuth:    bearerAuth:
+
+      type: http      type: http
+
+      scheme: bearer      scheme: bearer
+
+      bearerFormat: JWT      bearerFormat: JWT
+
+
+
+  schemas:  schemas:
+
+    Reader:    Reader:
+
+      type: object      type: object
+
+      properties:      properties:
+
+        id:        id:
+
+          type: string          type: string
+
+          format: uuid          format: uuid
+
+        name:        name:
+
+          type: string          type: string
+
+        password:        password:
+
+          type: string          type: string
+
+          writeOnly: true          format: password
+
+                required:
+
+    Book:        - name
+
+      type: object        - password
+
       properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        password:
-          type: string
-          format: password
-      required:
-        - name
-        - password
 
-    Book:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        author:
-          type: string
-        genre:
-          type: string
-        totalQuantity:
-          type: integer
-          minimum: 0
+        id:    Book:
+
+          type: string      type: object
+
+          format: uuid      properties:
+
+        name:        id:
+
+          type: string          type: string
+
+        author:          format: uuid
+
+          type: string        name:
+
+        genre:          type: string
+
+          type: string        author:
+
+        totalQuantity:          type: string
+
+          type: integer        genre:
+
+          minimum: 0          type: string
+
+        readQuantity:        totalQuantity:
+
+          type: integer          type: integer
+
+          minimum: 0          minimum: 0
+
         readQuantity:
-          type: integer
-          minimum: 0
-      required:
-        - name
-        - author
-        - genre
-        - totalQuantity
 
-    ReadingProgress:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        readerId:
-          type: string
-          format: uuid
-        bookId:
-          type: string
-          format: uuid
-        isRead:
-          type: boolean
-        readDate:
-          type: string
-          format: date-time
-      required:
-        - readerId
-        - bookId
-        - isRead
+    ReadingProgress:          type: integer
 
-    Error:
-      type: object
-      properties:
-        status:
-          type: string
-          enum: [error]
-        message:
-          type: string
-      required:
-        - status
-        - message
+      type: object          minimum: 0
 
-    Success:
-      type: object
-      properties:
-        status:
-          type: string
-          enum: [success]
-        data:
-          type: object
-      required:
-        - status
-        - data
+      properties:      required:
 
-paths:
-  /api/auth/register:
-    post:
-      summary: Register a new reader
-      tags:
-        - Authentication
-      requestBody:
-        required: true
-        content:
-          application/json:
+        id:        - name
+
+          type: string        - author
+
+          format: uuid        - genre
+
+        readerId:        - totalQuantity
+
+          type: string
+
+          format: uuid    ReadingProgress:
+
+        bookId:      type: object
+
+          type: string      properties:
+
+          format: uuid        id:
+
+        isRead:          type: string
+
+          type: boolean          format: uuid
+
+        readDate:        readerId:
+
+          type: string          type: string
+
+          format: date-time          format: uuid
+
+          nullable: true        bookId:
+
+          type: string
+
+paths:          format: uuid
+
+  /auth/register:        isRead:
+
+    post:          type: boolean
+
+      tags:        readDate:
+
+        - Authentication          type: string
+
+      summary: Register a new reader          format: date-time
+
+      requestBody:      required:
+
+        required: true        - readerId
+
+        content:        - bookId
+
+          application/json:        - isRead
+
             schema:
-              $ref: '#/components/schemas/Reader'
-      responses:
-        '201':
-          description: Reader registered successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Success'
-        '400':
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+
+              type: object    Error:
+
+              properties:      type: object
+
+                name:      properties:
+
+                  type: string        status:
+
+                password:          type: string
+
+                  type: string          enum: [error]
+
+      responses:        message:
+
+        '201':          type: string
+
+          description: Reader registered successfully      required:
+
+        '400':        - status
+
+          description: Invalid input        - message
+
         '409':
-          description: Reader already exists
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
 
-  /api/auth/login:
-    post:
-      summary: Login as a reader
-      tags:
-        - Authentication
-      requestBody:
-        required: true
-        content:
-          application/json:
+          description: Reader already exists    Success:
+
+      type: object
+
+  /auth/login:      properties:
+
+    post:        status:
+
+      tags:          type: string
+
+        - Authentication          enum: [success]
+
+      summary: Login with reader credentials        data:
+
+      requestBody:          type: object
+
+        required: true      required:
+
+        content:        - status
+
+          application/json:        - data
+
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                password:
-                  type: string
-                  format: password
-              required:
-                - name
-                - password
-      responses:
-        '200':
-          description: Login successful
-          content:
-            application/json:
+
+              type: objectpaths:
+
+              properties:  /api/auth/register:
+
+                name:    post:
+
+                  type: string      summary: Register a new reader
+
+                password:      tags:
+
+                  type: string        - Authentication
+
+      responses:      requestBody:
+
+        '200':        required: true
+
+          description: Login successful        content:
+
+          content:          application/json:
+
+            application/json:            schema:
+
+              schema:              $ref: '#/components/schemas/Reader'
+
+                type: object      responses:
+
+                properties:        '201':
+
+                  token:          description: Reader registered successfully
+
+                    type: string          content:
+
+        '401':            application/json:
+
+          description: Invalid credentials              schema:
+
+                $ref: '#/components/schemas/Success'
+
+  /books:        '400':
+
+    get:          description: Invalid input
+
+      tags:          content:
+
+        - Books            application/json:
+
+      summary: Get all books              schema:
+
+      security:                $ref: '#/components/schemas/Error'
+
+        - bearerAuth: []        '409':
+
+      responses:          description: Reader already exists
+
+        '200':          content:
+
+          description: List of books            application/json:
+
+          content:              schema:
+
+            application/json:                $ref: '#/components/schemas/Error'
+
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
+
+                type: array  /api/auth/login:
+
+                items:    post:
+
+                  $ref: '#/components/schemas/Book'      summary: Login as a reader
+
+    post:      tags:
+
+      tags:        - Authentication
+
+        - Books      requestBody:
+
+      summary: Create a new book        required: true
+
+      security:        content:
+
+        - bearerAuth: []          application/json:
+
+      requestBody:            schema:
+
+        required: true              type: object
+
+        content:              properties:
+
+          application/json:                name:
+
+            schema:                  type: string
+
+              type: object                password:
+
+              properties:                  type: string
+
+                name:                  format: password
+
+                  type: string              required:
+
+                author:                - name
+
+                  type: string                - password
+
+                genre:      responses:
+
+                  type: string        '200':
+
+                totalQuantity:          description: Login successful
+
+                  type: integer          content:
+
+                  minimum: 0            application/json:
+
+      responses:              schema:
+
+        '201':                type: object
+
+          description: Book created successfully                properties:
+
+        '400':                  status:
+
+          description: Invalid input                    type: string
+
                     enum: [success]
-                  data:
-                    type: object
-                    properties:
-                      token:
-                        type: string
-        '401':
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
 
-  /api/books:
-    get:
-      summary: Get all books
-      tags:
-        - Books
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: List of books
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Success'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    
-    post:
-      summary: Create a new book
-      tags:
-        - Books
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Book'
-      responses:
-        '201':
-          description: Book created successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Success'
-        '400':
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+  /books/{id}:                  data:
 
-  /api/books/{id}:
-    parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: string
-          format: uuid
-    
-    get:
+    parameters:                    type: object
+
+      - name: id                    properties:
+
+        in: path                      token:
+
+        required: true                        type: string
+
+        schema:        '401':
+
+          type: string          description: Invalid credentials
+
+          format: uuid          content:
+
+    get:            application/json:
+
+      tags:              schema:
+
+        - Books                $ref: '#/components/schemas/Error'
+
       summary: Get a book by ID
-      tags:
-        - Books
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Book details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Success'
+
+      security:  /api/books:
+
+        - bearerAuth: []    get:
+
+      responses:      summary: Get all books
+
+        '200':      tags:
+
+          description: Book details        - Books
+
+        '404':      security:
+
+          description: Book not found        - bearerAuth: []
+
+    put:      responses:
+
+      tags:        '200':
+
+        - Books          description: List of books
+
+      summary: Update a book          content:
+
+      security:            application/json:
+
+        - bearerAuth: []              schema:
+
+      requestBody:                $ref: '#/components/schemas/Success'
+
+        required: true        '401':
+
+        content:          description: Unauthorized
+
+          application/json:          content:
+
+            schema:            application/json:
+
+              $ref: '#/components/schemas/Book'              schema:
+
+      responses:                $ref: '#/components/schemas/Error'
+
+        '200':    
+
+          description: Book updated successfully    post:
+
+        '404':      summary: Create a new book
+
+          description: Book not found      tags:
+
+    delete:        - Books
+
+      tags:      security:
+
+        - Books        - bearerAuth: []
+
+      summary: Delete a book      requestBody:
+
+      security:        required: true
+
+        - bearerAuth: []        content:
+
+      responses:          application/json:
+
+        '204':            schema:
+
+          description: Book deleted successfully              $ref: '#/components/schemas/Book'
+
+        '404':      responses:
+
+          description: Book not found        '201':
+
+          description: Book created successfully
+
+  /reading-progress/books/{bookId}:          content:
+
+    parameters:            application/json:
+
+      - name: bookId              schema:
+
+        in: path                $ref: '#/components/schemas/Success'
+
+        required: true        '400':
+
+        schema:          description: Invalid input
+
+          type: string          content:
+
+          format: uuid            application/json:
+
+    get:              schema:
+
+      tags:                $ref: '#/components/schemas/Error'
+
+        - Reading Progress        '401':
+
+      summary: Get reading progress for a book          description: Unauthorized
+
+      security:          content:
+
+        - bearerAuth: []            application/json:
+
+      responses:              schema:
+
+        '200':                $ref: '#/components/schemas/Error'
+
+          description: Reading progress details
+
+        '404':  /api/books/{id}:
+
+          description: Progress not found    parameters:
+
+      - in: path
+
+  /reading-progress/books/{bookId}/start:        name: id
+
+    parameters:        required: true
+
+      - name: bookId        schema:
+
+        in: path          type: string
+
+        required: true          format: uuid
+
+        schema:    
+
+          type: string    get:
+
+          format: uuid      summary: Get a book by ID
+
+    post:      tags:
+
+      tags:        - Books
+
+        - Reading Progress      security:
+
+      summary: Start reading a book        - bearerAuth: []
+
+      security:      responses:
+
+        - bearerAuth: []        '200':
+
+      responses:          description: Book details
+
+        '201':          content:
+
+          description: Reading started successfully            application/json:
+
+        '404':              schema:
+
+          description: Book not found                $ref: '#/components/schemas/Success'
+
         '404':
-          description: Book not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    
-    put:
-      summary: Update a book
-      tags:
-        - Books
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Book'
-      responses:
+
+  /reading-progress/books/{bookId}/update:          description: Book not found
+
+    parameters:          content:
+
+      - name: bookId            application/json:
+
+        in: path              schema:
+
+        required: true                $ref: '#/components/schemas/Error'
+
+        schema:    
+
+          type: string    put:
+
+          format: uuid      summary: Update a book
+
+    put:      tags:
+
+      tags:        - Books
+
+        - Reading Progress      security:
+
+      summary: Update reading progress        - bearerAuth: []
+
+      security:      requestBody:
+
+        - bearerAuth: []        required: true
+
+      responses:        content:
+
+        '200':          application/json:
+
+          description: Progress updated successfully            schema:
+
+        '404':              $ref: '#/components/schemas/Book'
+
+          description: Progress not found      responses:
+
         '200':
-          description: Book updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Success'
-        '404':
-          description: Book not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    
-    delete:
-      summary: Delete a book
-      tags:
-        - Books
-      security:
-        - bearerAuth: []
-      responses:
+
+  /reading-progress/books/{bookId}/finish:          description: Book updated successfully
+
+    parameters:          content:
+
+      - name: bookId            application/json:
+
+        in: path              schema:
+
+        required: true                $ref: '#/components/schemas/Success'
+
+        schema:        '404':
+
+          type: string          description: Book not found
+
+          format: uuid          content:
+
+    put:            application/json:
+
+      tags:              schema:
+
+        - Reading Progress                $ref: '#/components/schemas/Error'
+
+      summary: Mark a book as finished    
+
+      security:    delete:
+
+        - bearerAuth: []      summary: Delete a book
+
+      responses:      tags:
+
+        '200':        - Books
+
+          description: Book marked as finished      security:
+
+        '404':        - bearerAuth: []
+
+          description: Progress not found      responses:
         '204':
           description: Book deleted successfully
         '404':

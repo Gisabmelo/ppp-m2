@@ -1,6 +1,7 @@
 const bookService = require('../services/book.service');
 
 class BookController {
+
   async getAllBooks(req, res) {
     try {
       const books = bookService.getAllBooks();

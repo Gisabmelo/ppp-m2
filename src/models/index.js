@@ -18,7 +18,7 @@ class Book {
 }
 
 class ReadingProgress {
-  constructor(id, readerId, bookId, isRead, readDate = null) {
+  constructor(id, readerId, bookId, isRead = false, readDate = null) {
     this.id = id;
     this.readerId = readerId;
     this.bookId = bookId;

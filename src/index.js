@@ -5,6 +5,15 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
+// Create required directories if they don't exist
+const dirs = ['routes', 'controllers', 'services', 'models', 'middleware', 'resources'];
+dirs.forEach(dir => {
+  const dirPath = path.join(__dirname, dir);
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+});
+
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -13,9 +22,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Swagger documentation
-const swaggerFile = fs.readFileSync(path.join(__dirname, 'resources', 'swagger.yml'), 'utf8');
-const swaggerDocument = YAML.parse(swaggerFile);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+try {
+  const swaggerFile = fs.readFileSync(path.join(__dirname, 'resources', 'swagger.yml'), 'utf8');
+  const swaggerDocument = YAML.parse(swaggerFile);
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+} catch (error) {
+  console.warn('Swagger documentation not available:', error.message);
+}
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
